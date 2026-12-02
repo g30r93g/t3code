@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import type { ThreadPullRequestKey, ThreadPullRequestLink } from "@t3tools/contracts";
 
 import {
+  composerPullRequestStackFromHost,
   composerPullRequestStackText,
   composerPullRequestStacks,
   composerPullRequestsFromLinks,
@@ -302,5 +303,15 @@ describe("composerPullRequestStackText", () => {
     ).toBe(
       "The user means the whole native stack 12: 6 layers into `main`. Only #4810, #4812 were listed here, so read the full stack from the host before acting on it.",
     );
+  });
+});
+
+describe("composerPullRequestStackFromHost", () => {
+  it("counts every layer the host listed, bottom to top", () => {
+    const { stack } = composerPullRequestStackFromHost(
+      { number: 12, base: "main", layers: [{ number: 4810 }, { number: 4811 }, { number: 4812 }] },
+      { number: 4812 },
+    );
+    expect(stack).toEqual({ number: 12, size: 3, base: "main", layers: [4810, 4811, 4812] });
   });
 });

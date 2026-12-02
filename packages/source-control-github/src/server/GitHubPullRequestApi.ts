@@ -620,6 +620,13 @@ export class GitHubPullRequestApi extends Context.Service<
       readonly number: number;
     }) => Effect.Effect<GitHubPullRequestStack | null, GitHubPullRequestApiError>;
 
+    readonly getPullRequestStackByNumber: (input: {
+      readonly cwd: string;
+      readonly repository: string;
+      readonly host: string;
+      readonly number: number;
+    }) => Effect.Effect<GitHubPullRequestStack | null, GitHubPullRequestApiError>;
+
     readonly getPullRequestActivity: (input: {
       readonly cwd: string;
       readonly repository: string;
@@ -2280,6 +2287,22 @@ export const make = Effect.gen(function* () {
         }),
       );
     }),
+
+    getPullRequestStackByNumber: Effect.fn("GitHubPullRequestApi.getPullRequestStackByNumber")(
+      function (input) {
+        const { owner, name } = parseRepositorySelector(input.repository);
+        return restRead({
+          cwd: input.cwd,
+          host: input.host,
+          operation: "getPullRequestStackByNumber",
+          path: `repos/${owner}/${name}/stacks/${input.number}`,
+          decode: (raw) => decodePullRequestStacksJson(`[${raw}]`),
+        }).pipe(
+          // 404 means no such stack, or a host without stacks.
+          Effect.catchTags({ GitHubApiNotFoundError: () => Effect.succeed(null) }),
+        );
+      },
+    ),
 
     getPullRequestActivity: Effect.fn("GitHubPullRequestApi.getPullRequestActivity")(
       function* (input) {

@@ -1292,6 +1292,12 @@ export function createPullRequestEnvironmentAtoms<R, E>(
 
   return {
     refreshes,
+    stackByNumber: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:pull-requests:stack-by-number",
+      tag: WS_METHODS.pullRequestsStackByNumber,
+      execute: (input) => routedRequest(WS_METHODS.pullRequestsStackByNumber, input),
+      staleTimeMs: 60_000,
+    }),
     linkedThreads: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:pull-requests:linked-threads",
       persistence: persistQuery(PullRequestLinkedThreadsResult),

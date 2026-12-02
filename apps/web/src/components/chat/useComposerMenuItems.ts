@@ -21,6 +21,7 @@ import type {
   ThreadPullRequestLink,
 } from "@t3tools/contracts";
 import {
+  composerPullRequestStackFromHost,
   composerPullRequestStacks,
   composerPullRequestsFromLinks,
   filterComposerPullRequestMatches,
@@ -202,6 +203,44 @@ export function useComposerMenuItems({
             projectId: pullRequestProjectId,
             repository: pullRequestRepository,
             number: settledPullRequestNumber,
+          },
+        }),
+  );
+
+  // A stack number names no pull request, so a stack missing from the listed entries is read by number.
+  const listedStackNumbers = new Set(
+    (pullRequestLookup.data?.entries ?? []).flatMap((entry) =>
+      entry.stack === undefined ? [] : [entry.stack.number],
+    ),
+  );
+  const stackByNumberLookup = useEnvironmentQuery(
+    settledPullRequestNumber === null ||
+      pullRequestProjectId === null ||
+      pullRequestRepository === null ||
+      pullRequestLookup.data === undefined ||
+      listedStackNumbers.has(settledPullRequestNumber)
+      ? null
+      : pullRequestEnvironment.stackByNumber({
+          environmentId,
+          input: {
+            projectId: pullRequestProjectId,
+            repository: pullRequestRepository,
+            number: settledPullRequestNumber,
+          },
+        }),
+  );
+  const namedStack =
+    stackByNumberLookup.data?.number === settledPullRequestNumber ? stackByNumberLookup.data : null;
+  const namedStackTop = namedStack?.layers.at(-1)?.number ?? null;
+  const namedStackTopLookup = useEnvironmentQuery(
+    namedStackTop === null || pullRequestProjectId === null || pullRequestRepository === null
+      ? null
+      : pullRequestEnvironment.detail({
+          environmentId,
+          input: {
+            projectId: pullRequestProjectId,
+            repository: pullRequestRepository,
+            number: namedStackTop,
           },
         }),
   );
@@ -406,13 +445,25 @@ export function useComposerMenuItems({
             query: composerTrigger.query,
             limit: COMPOSER_PULL_REQUEST_RESULT_LIMIT,
           });
-      const stacks = composerPullRequestStacks({
+      const listedStacks = composerPullRequestStacks({
         matches,
         entries: [...exactPullRequest, ...(pullRequestLookup.data?.entries ?? [])],
         projectId: pullRequestProjectId,
         repository: pullRequestRepository,
         query: composerTrigger.query,
-      }).map(({ top, stack }) => {
+      });
+      const topDetail = namedStackTopLookup.data;
+      const named =
+        namedStack !== null && topDetail != null && topDetail.number === namedStackTop
+          ? [
+              composerPullRequestStackFromHost(namedStack, {
+                ...topDetail,
+                projectId: pullRequestProjectId,
+                repository: pullRequestRepository,
+              }),
+            ]
+          : [];
+      const stacks = [...named, ...listedStacks].map(({ top, stack }) => {
         const count = stack.size;
         const base = stack.base;
         return {
@@ -467,6 +518,8 @@ export function useComposerMenuItems({
       (pullRequestLookup.isPending ||
         pullRequestTextQuery !== debouncedPullRequestTextQuery ||
         pullRequestTriggerNumber !== debouncedPullRequestNumber ||
+        stackByNumberLookup.isPending ||
+        namedStackTopLookup.isPending ||
         exactPullRequestLookup.isPending));
   const emptyState = (() => {
     if (composerTriggerKind === "skill") {

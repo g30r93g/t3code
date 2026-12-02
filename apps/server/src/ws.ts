@@ -3068,6 +3068,8 @@ export const layerWsRpc = (
           withPullRequestViewer(input, pullRequests.summary(input)),
         [WS_METHODS.pullRequestsStack]: (input) =>
           withPullRequestViewer(input, pullRequests.stack(input)),
+        [WS_METHODS.pullRequestsStackByNumber]: (input) =>
+          withPullRequestViewer(input, pullRequests.stackByNumber(input)),
         [WS_METHODS.pullRequestsLinkedThreads]: (input) =>
           resolvePullRequestSyncKey(input).pipe(
             Effect.flatMap((key) =>

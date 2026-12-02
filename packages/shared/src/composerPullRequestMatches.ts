@@ -183,3 +183,23 @@ export function composerPullRequestStackText(stack: ComposerPullRequestStack): s
     ? `${start}, bottom to top ${layers}. The one above is its top layer.`
     : `${start}. Only ${layers} were listed here, so read the full stack from the host before acting on it.`;
 }
+
+/** A stack the host read by number, which lists every layer, as a composer stack topped by `top`. */
+export function composerPullRequestStackFromHost<Top>(
+  stack: {
+    readonly number: number;
+    readonly base: string;
+    readonly layers: ReadonlyArray<{ readonly number: number }>;
+  },
+  top: Top,
+): { readonly top: Top; readonly stack: ComposerPullRequestStack } {
+  return {
+    top,
+    stack: {
+      number: stack.number,
+      size: stack.layers.length,
+      base: stack.base,
+      layers: stack.layers.slice(-100).map((layer) => layer.number),
+    },
+  };
+}

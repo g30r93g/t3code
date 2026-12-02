@@ -3,6 +3,7 @@ import {
   threadPullRequestKeyOf,
 } from "@t3tools/client-runtime/thread-pull-requests";
 import {
+  composerPullRequestStackFromHost,
   composerPullRequestStacks,
   composerPullRequestsFromLinks,
   filterComposerPullRequestMatches,
@@ -211,6 +212,45 @@ export function useComposerPullRequestSearch(input: {
       limit: 20,
     });
   })();
+  // A stack number names no pull request, so a stack missing from the listed entries is read by number.
+  const listedStack = list.data?.entries.some((entry) => entry.stack?.number === number);
+  const stackByNumber = useEnvironmentQuery(
+    ready &&
+      number !== null &&
+      Number.isSafeInteger(number) &&
+      number > 0 &&
+      list.data &&
+      !listedStack
+      ? composerPullRequests.stackByNumber({
+          environmentId: input.environmentId!,
+          input: { projectId: input.projectId!, repository: input.repository!, number },
+        })
+      : null,
+  );
+  const namedStack = stackByNumber.data?.number === number ? stackByNumber.data : null;
+  const namedStackTop = namedStack?.layers.at(-1)?.number ?? null;
+  const namedStackTopDetail = useEnvironmentQuery(
+    ready && namedStackTop !== null
+      ? composerPullRequests.detail({
+          environmentId: input.environmentId!,
+          input: {
+            projectId: input.projectId!,
+            repository: input.repository!,
+            number: namedStackTop,
+          },
+        })
+      : null,
+  );
+  const topDetail = namedStackTopDetail.data;
+  const named =
+    namedStack !== null && topDetail != null && topDetail.number === namedStackTop
+      ? [
+          composerPullRequestStackFromHost(namedStack, {
+            ...topDetail,
+            host: legacyThreadPullRequestKey(topDetail).host,
+          }),
+        ]
+      : [];
   const stacks = ready
     ? composerPullRequestStacks({
         matches: entries,
@@ -222,8 +262,14 @@ export function useComposerPullRequestSearch(input: {
     : [];
   return {
     entries,
-    stacks,
-    isPending: input.query !== null && (query !== input.query || list.isPending || exact.isPending),
+    stacks: [...named, ...stacks],
+    isPending:
+      input.query !== null &&
+      (query !== input.query ||
+        list.isPending ||
+        exact.isPending ||
+        stackByNumber.isPending ||
+        namedStackTopDetail.isPending),
     error: list.error ?? list.data?.errors[0]?.message ?? exact.error,
   };
 }

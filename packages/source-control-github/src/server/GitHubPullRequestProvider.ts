@@ -507,6 +507,11 @@ export const make = Effect.gen(function* () {
     getChangeRequestStack: (input) =>
       cli.getPullRequestStack(input).pipe(Effect.mapError(fail("getChangeRequestStack"))),
 
+    getChangeRequestStackByNumber: (input) =>
+      cli
+        .getPullRequestStackByNumber(input)
+        .pipe(Effect.mapError(fail("getChangeRequestStackByNumber"))),
+
     getChangeRequestWatchFingerprint: (input) =>
       cli
         .getPullRequestWatchFingerprint(input)

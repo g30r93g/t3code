@@ -90,6 +90,7 @@ import * as SourceControlRateLimit from "@t3tools/source-control-core/server/Sou
 import {
   type ProviderChangeRequest,
   type ProviderChangeRequestDetail,
+  type ProviderChangeRequestStack,
   type ProviderCheckLog,
   type ProviderCheckRerun,
   type ProviderDiffFilePaths,
@@ -216,6 +217,10 @@ export class PullRequestService extends Context.Service<
         /** A merge pins these heads, so it must not read them from the cache. */
         readonly bypassCache?: boolean;
       },
+    ) => Effect.Effect<PullRequestStack | null, PullRequestError>;
+    /** `number` is the stack's own number. Null when the host has no such stack. */
+    readonly stackByNumber: (
+      input: PullRequestRef,
     ) => Effect.Effect<PullRequestStack | null, PullRequestError>;
     readonly subscribeMerges: Effect.Effect<
       Stream.Stream<PullRequestMergeEvent>,
@@ -607,6 +612,14 @@ function withRateLimitBackoff(
     ...(api.getChangeRequestStack === undefined
       ? {}
       : { getChangeRequestStack: wrap("getChangeRequestStack", api.getChangeRequestStack) }),
+    ...(api.getChangeRequestStackByNumber === undefined
+      ? {}
+      : {
+          getChangeRequestStackByNumber: wrap(
+            "getChangeRequestStackByNumber",
+            api.getChangeRequestStackByNumber,
+          ),
+        }),
     ...(api.getChangeRequestWatchFingerprint === undefined
       ? {}
       : {
@@ -1935,6 +1948,22 @@ export const make = Effect.gen(function* () {
       }),
     );
 
+  const toPullRequestStack = (stack: ProviderChangeRequestStack | null): PullRequestStack | null =>
+    stack === null
+      ? null
+      : {
+          id: stack.id,
+          number: stack.number,
+          url: stack.url,
+          base: stack.base,
+          layers: stack.layers.map((layer) => ({
+            ...layer,
+            number: layer.number,
+            headBranch: layer.headBranch,
+            state: layer.state,
+          })),
+        };
+
   const stackUncached: PullRequestService["Service"]["stack"] = (input, options) =>
     requireProject(input).pipe(
       Effect.flatMap((project) => {
@@ -1946,25 +1975,21 @@ export const make = Effect.gen(function* () {
           host: project.host,
           number: input.number,
           includeDetails: options?.includeDetails !== false,
-        }).pipe(
-          Effect.mapError(toPullRequestError("stack")),
-          Effect.map((stack): PullRequestStack | null =>
-            stack === null
-              ? null
-              : {
-                  id: stack.id,
-                  number: stack.number,
-                  url: stack.url,
-                  base: stack.base,
-                  layers: stack.layers.map((layer) => ({
-                    ...layer,
-                    number: layer.number,
-                    headBranch: layer.headBranch,
-                    state: layer.state,
-                  })),
-                },
-          ),
-        );
+        }).pipe(Effect.mapError(toPullRequestError("stack")), Effect.map(toPullRequestStack));
+      }),
+    );
+
+  const stackByNumber: PullRequestService["Service"]["stackByNumber"] = (input) =>
+    requireProject(input).pipe(
+      Effect.flatMap((project) => {
+        const read = project.api.getChangeRequestStackByNumber;
+        if (read === undefined) return Effect.succeed(null);
+        return read({
+          cwd: project.project.workspaceRoot,
+          repository: project.repository,
+          host: project.host,
+          number: input.number,
+        }).pipe(Effect.mapError(toPullRequestError("stack")), Effect.map(toPullRequestStack));
       }),
     );
 
@@ -4306,6 +4331,7 @@ export const make = Effect.gen(function* () {
     summary: credentialCached(summary),
     batchesReads,
     stack: credentialCached(stack),
+    stackByNumber: credentialCached(stackByNumber),
     subscribeMerges: PubSub.subscribe(mergedPullRequests).pipe(
       Effect.map((subscription) => Stream.fromSubscription(subscription)),
     ),

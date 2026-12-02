@@ -36,6 +36,7 @@ import {
 const reads = new Set<string>([
   WS_METHODS.pullRequestsSummary,
   WS_METHODS.pullRequestsStack,
+  WS_METHODS.pullRequestsStackByNumber,
   WS_METHODS.pullRequestsDetail,
   WS_METHODS.pullRequestsPreview,
   WS_METHODS.pullRequestsChecks,

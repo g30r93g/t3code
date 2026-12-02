@@ -695,6 +695,7 @@ export const WS_METHODS = {
   pullRequestsRouting: "pullRequests.routing",
   pullRequestsRoutingIdentity: "pullRequests.routingIdentity",
   pullRequestsStack: "pullRequests.stack",
+  pullRequestsStackByNumber: "pullRequests.stackByNumber",
   pullRequestsLinkedThreads: "pullRequests.linkedThreads",
   pullRequestsDetail: "pullRequests.detail",
   pullRequestsPreview: "pullRequests.preview",
@@ -1352,6 +1353,13 @@ const WsPullRequestsSummaryRpc = Rpc.make(WS_METHODS.pullRequestsSummary, {
 });
 
 const WsPullRequestsStackRpc = Rpc.make(WS_METHODS.pullRequestsStack, {
+  payload: PullRequestRef,
+  success: Schema.NullOr(PullRequestStack),
+  error: PullRequestRpcError,
+});
+
+/** `number` is the stack's own number, not a pull request's. Null when the host has no such stack. */
+const WsPullRequestsStackByNumberRpc = Rpc.make(WS_METHODS.pullRequestsStackByNumber, {
   payload: PullRequestRef,
   success: Schema.NullOr(PullRequestStack),
   error: PullRequestRpcError,
@@ -2722,6 +2730,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsPullRequestsRoutingRpc,
   WsPullRequestsRoutingIdentityRpc,
   WsPullRequestsStackRpc,
+  WsPullRequestsStackByNumberRpc,
   WsPullRequestsLinkedThreadsRpc,
   WsPullRequestsDetailRpc,
   WsPullRequestsPreviewRpc,

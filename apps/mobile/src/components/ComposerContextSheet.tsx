@@ -1,4 +1,4 @@
-import { T, useGT, useMessages, Var, select } from "gt-react-native";
+import { T, part, plural, useGT, useMessages, Var, select } from "gt-react-native";
 
 import { Button } from "./ui/Button";
 import * as Dialog from "./ui/Dialog";
@@ -10,6 +10,7 @@ import type {
   ElementContextSource,
   EnvironmentId,
   ProjectId,
+  PullRequestContextMetadata,
   ScopedThreadRef,
 } from "@t3tools/contracts";
 import { formatAttachmentSize } from "@t3tools/client-runtime/state/attachments";
@@ -274,7 +275,9 @@ export function ComposerContextSheet(props: {
             ) : null}
             {record.kind === "review-comment" ? (
               <>
-                {record.pullRequest ? (
+                {record.pullRequest?.stack ? (
+                  <StackContextField label={record.label} stack={record.pullRequest.stack} />
+                ) : record.pullRequest ? (
                   <ContextField
                     label={`#${record.pullRequest.number} · ${
                       record.pullRequest.isDraft
@@ -503,5 +506,20 @@ export function ComposerContextSheet(props: {
         ) : null}
       </ScrollView>
     </Sheet>
+  );
+}
+
+function StackContextField(props: {
+  label: string;
+  stack: NonNullable<PullRequestContextMetadata["stack"]>;
+}) {
+  const gt = useGT();
+  const count = props.stack.size;
+  const base = props.stack.base;
+  return (
+    <ContextField
+      label={`${props.label} · ${gt`${plural({ count }, { one: part`${{ count }} layer into ${{ base }}`, other: part`${{ count }} layers into ${{ base }}` })}`}`}
+      value={props.stack.layers.map((number) => `#${number}`).join(", ")}
+    />
   );
 }

@@ -1451,6 +1451,47 @@ layer("GitHubPullRequestApi.layer", (it) => {
     }),
   );
 
+  it.effect("reads a stack by its own number, and an unknown number as no stack", () =>
+    Effect.gen(function* () {
+      mockedExecute.mockReturnValueOnce(
+        Effect.succeed(
+          output(
+            encodeJson({
+              id: 42,
+              number: 3,
+              url: "https://api.github.com/repos/acme/web/stacks/3",
+              base: { ref: "main" },
+              pull_requests: [
+                { number: 6, head: { ref: "feat/one" }, state: "open", merged_at: null },
+                { number: 7, head: { ref: "feat/two" }, state: "open", merged_at: null },
+              ],
+            }),
+          ),
+        ),
+      );
+      mockedExecute.mockReturnValueOnce(
+        Effect.fail(
+          new GitHubRequestPolicy.GitHubApiNotFoundError({
+            host: "github.com",
+            operation: "getPullRequestStackByNumber",
+          }),
+        ),
+      );
+      const cli = yield* GitHubPullRequestApi.GitHubPullRequestApi;
+      const input = { cwd: "/w", repository: "acme/web", host: "github.com" };
+
+      const stack = yield* cli.getPullRequestStackByNumber({ ...input, number: 3 });
+      const missing = yield* cli.getPullRequestStackByNumber({ ...input, number: 9 });
+
+      assert.deepStrictEqual(
+        stack?.layers.map((layer) => layer.number),
+        [6, 7],
+      );
+      assert.isNull(missing);
+      expect(callAt(0)).toMatchObject({ kind: "rest", path: "repos/acme/web/stacks/3" });
+    }),
+  );
+
   it.effect("revalidates a polled stack, per credential, so an unchanged one costs no quota", () =>
     Effect.gen(function* () {
       const listing = encodeJson([
