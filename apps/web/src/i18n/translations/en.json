@@ -8076,6 +8076,17 @@
   "eae64567c6b7f98a": "This context is no longer available. Remove it or attach it again.",
   "2015dc02d7941a79": "Screenshot unavailable",
   "2011a2b6ad6ad620": [["label"], ". Show details"],
+  "7a1900b7ac10f58e": ["Open ", ["label"]],
+  "36d59b2149dbbc35": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " layer into ", ["base"]],
+        "other": [["count"], " layers into ", ["base"]]
+      }
+    ]
+  ],
   "235efc13ab0959f1": ["Open ", ["kind"], " ", ["label"], ": ", ["title"]],
   "d8b012879dd4aea8": ["Image attachment, ", ["name"], ", ", ["size"]],
   "c8cd74c7315ff2e9": ["Unavailable context, ", ["label"]],
@@ -8518,6 +8529,7 @@
   "28d98f7503ffc06c": ["L", ["start"], " (before)"],
   "f5891060a52467c2": ["L", ["start"], " to L", ["end"], " (before)"],
   "f6297a96d28466a3": ["L", ["start"], " to L", ["end"]],
+  "22cda265d66d69d9": ["Stack ", ["number"]],
   "a1578428b5f6df44": "File comment",
   "3abbdc3094b1008f": "Review guide",
   "ceaff808ba0d18b9": ["PR #", ["number"], " review"],
@@ -9132,6 +9144,7 @@
   "8af18b4dc099e213": ["Code language: ", ["language"]],
   "62e73a0258ffec13": "Search languages",
   "71d8b593668d2106": "No matching languages.",
+  "24724a7af72d9fcb": "Stack",
   "f7801b67d901b54d": "Files and folders",
   "b6bcd5a674924f68": "Pull requests",
   "a1959ad320a84f28": "Commands",

@@ -8156,6 +8156,17 @@
   "eae64567c6b7f98a": "Den här kontexten är inte längre tillgänglig. Ta bort den eller bifoga den igen.",
   "2015dc02d7941a79": "Skärmbilden är inte tillgänglig",
   "2011a2b6ad6ad620": [["label"], ". Visa detaljer"],
+  "7a1900b7ac10f58e": ["Öppna ", ["label"]],
+  "36d59b2149dbbc35": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " lager till ", ["base"]],
+        "other": [["count"], " lager till ", ["base"]]
+      }
+    ]
+  ],
   "235efc13ab0959f1": ["Öppna ", ["kind"], " ", ["label"], ": ", ["title"]],
   "d8b012879dd4aea8": ["Bildbilaga, ", ["name"], ", ", ["size"]],
   "c8cd74c7315ff2e9": ["Otillgänglig kontext, ", ["label"]],
@@ -8617,6 +8628,7 @@
   "28d98f7503ffc06c": ["L", ["start"], " (före)"],
   "f5891060a52467c2": ["L", ["start"], " till L", ["end"], " (före)"],
   "f6297a96d28466a3": ["L", ["start"], " till L", ["end"]],
+  "22cda265d66d69d9": ["Stack ", ["number"]],
   "a1578428b5f6df44": "Filkommentar",
   "3abbdc3094b1008f": "Granskningsguide",
   "ceaff808ba0d18b9": ["Granskning av PR #", ["number"]],
@@ -9231,6 +9243,7 @@
   "8af18b4dc099e213": ["Kodspråk: ", ["language"]],
   "62e73a0258ffec13": "Sök språk",
   "71d8b593668d2106": "Inga matchande språk.",
+  "24724a7af72d9fcb": "Stack",
   "f7801b67d901b54d": "Filer och mappar",
   "b6bcd5a674924f68": "Pull requests",
   "a1959ad320a84f28": "Kommandon",

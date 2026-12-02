@@ -8218,6 +8218,17 @@
   "eae64567c6b7f98a": "Este contexto ya no está disponible. Quítalo o vuelve a adjuntarlo.",
   "2015dc02d7941a79": "Captura de pantalla no disponible",
   "2011a2b6ad6ad620": [["label"], ". Mostrar detalles"],
+  "7a1900b7ac10f58e": ["Abrir ", ["label"]],
+  "36d59b2149dbbc35": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " capa hacia ", ["base"]],
+        "other": [["count"], " capas hacia ", ["base"]]
+      }
+    ]
+  ],
   "235efc13ab0959f1": ["Abrir ", ["kind"], " ", ["label"], ": ", ["title"]],
   "d8b012879dd4aea8": ["Imagen adjunta, ", ["name"], ", ", ["size"]],
   "c8cd74c7315ff2e9": ["Contexto no disponible, ", ["label"]],
@@ -8663,6 +8674,7 @@
   "28d98f7503ffc06c": ["L", ["start"], " (antes)"],
   "f5891060a52467c2": ["L", ["start"], " a L", ["end"], " (antes)"],
   "f6297a96d28466a3": ["L", ["start"], " a L", ["end"]],
+  "22cda265d66d69d9": ["Pila ", ["number"]],
   "a1578428b5f6df44": "Comentario de archivo",
   "3abbdc3094b1008f": "Guía de revisión",
   "ceaff808ba0d18b9": ["Revisión de la PR #", ["number"]],
@@ -9275,6 +9287,7 @@
   "8af18b4dc099e213": ["Lenguaje del código: ", ["language"]],
   "62e73a0258ffec13": "Buscar lenguajes",
   "71d8b593668d2106": "No hay lenguajes que coincidan.",
+  "24724a7af72d9fcb": "Pila",
   "f7801b67d901b54d": "Archivos y carpetas",
   "b6bcd5a674924f68": "Pull requests",
   "a1959ad320a84f28": "Comandos",

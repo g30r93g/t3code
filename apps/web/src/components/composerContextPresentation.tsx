@@ -590,7 +590,11 @@ const composerContextPresentationRegistry = createContextPresentationRegistry<
           return (
             <PullRequestContextChip
               record={entry.record}
-              kind={PULL_REQUEST_CHIP_KINDS[pullRequestState]}
+              kind={
+                entry.record.pullRequest.stack === undefined
+                  ? PULL_REQUEST_CHIP_KINDS[pullRequestState]
+                  : "pull-request"
+              }
             />
           );
         }

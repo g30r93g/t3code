@@ -6600,6 +6600,7 @@
   "35325225704f953e": "Ponów albo usuń załącznik, którego wysyłka się nie powiodła",
   "79da500ca91c35a5": ["Usuń elementy kontekstu, aż będzie ich co najwyżej ", ["max"], "."],
   "01a507dd2f1371f2": "Ten szkic ma za dużo kontekstu, by go wysłać. Usuń niektóre elementy kontekstu i spróbuj ponownie.",
+  "ab4d395fae603b7b": ["Stos ", ["number"]],
   "b62a86a779ee0f28": "To zaznaczenie kontekstu jest zbyt duże, by je skopiować. Wybierz mniej elementów.",
   "9fbedce24b1cdb36": "Usuń niektóre elementy kontekstu ze szkicu przed wklejeniem kolejnych.",
   "33daf35a0a576a16": "Osiągnięto limit załączników",
@@ -12772,6 +12773,18 @@
   "7622fc5f36567f48": "Zadaj pytanie poboczne w nowym czacie bocznym",
   "fc03ea4f0b8998b7": "To samo co /side",
   "1569c234ac53787a": "Rozpocznij nową sesję",
+  "36d59b2149dbbc35": [
+    [
+      "count",
+      "plural",
+      {
+        "few": [["count"], " warstwy do ", ["base"]],
+        "many": [["count"], " warstw do ", ["base"]],
+        "one": [["count"], " warstwa do ", ["base"]],
+        "other": [["count"], " warstwy do ", ["base"]]
+      }
+    ]
+  ],
   "1dababaacd5f2de7": "Pull requesty są niedostępne dla tego projektu.",
   "4c363d865e9f082e": "Wybierz projekt",
   "3b9a568cd929340c": [

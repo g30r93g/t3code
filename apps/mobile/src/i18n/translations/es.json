@@ -5958,6 +5958,7 @@
   "35325225704f953e": "Reintenta o quita el adjunto fallido",
   "79da500ca91c35a5": ["Quita elementos de contexto hasta que haya como máximo ", ["max"], "."],
   "01a507dd2f1371f2": "Este borrador tiene demasiado contexto para enviarlo. Quita algunos elementos de contexto e inténtalo de nuevo.",
+  "ab4d395fae603b7b": ["Pila ", ["number"]],
   "b62a86a779ee0f28": "Esta selección de contexto es demasiado grande para copiarla. Selecciona menos elementos.",
   "9fbedce24b1cdb36": "Quita algunos elementos de contexto del borrador antes de pegar más.",
   "33daf35a0a576a16": "Se alcanzó el límite de adjuntos",
@@ -11746,6 +11747,16 @@
   "7622fc5f36567f48": "Hacer una pregunta aparte en un chat lateral nuevo",
   "fc03ea4f0b8998b7": "Igual que /side",
   "1569c234ac53787a": "Iniciar una sesión nueva",
+  "36d59b2149dbbc35": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " capa hacia ", ["base"]],
+        "other": [["count"], " capas hacia ", ["base"]]
+      }
+    ]
+  ],
   "1dababaacd5f2de7": "Las pull requests no están disponibles para este proyecto.",
   "4c363d865e9f082e": "Elige un proyecto",
   "3b9a568cd929340c": [

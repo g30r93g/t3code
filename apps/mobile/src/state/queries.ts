@@ -3,6 +3,7 @@ import {
   threadPullRequestKeyOf,
 } from "@t3tools/client-runtime/thread-pull-requests";
 import {
+  composerPullRequestStacks,
   composerPullRequestsFromLinks,
   filterComposerPullRequestMatches,
   withLinkedComposerPullRequestsFirst,
@@ -210,8 +211,18 @@ export function useComposerPullRequestSearch(input: {
       limit: 20,
     });
   })();
+  const stacks = ready
+    ? composerPullRequestStacks({
+        matches: entries,
+        entries: [...(exactEntry ? [exactEntry] : []), ...(list.data?.entries ?? [])],
+        projectId: input.projectId!,
+        repository: input.repository!,
+        query: query ?? "",
+      })
+    : [];
   return {
     entries,
+    stacks,
     isPending: input.query !== null && (query !== input.query || list.isPending || exact.isPending),
     error: list.error ?? list.data?.errors[0]?.message ?? exact.error,
   };

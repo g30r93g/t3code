@@ -15,6 +15,7 @@ import {
   removeInlineContextReference,
 } from "./composerContextReferences";
 import { describe, expect, it } from "vite-plus/test";
+import { buildPullRequestReferenceContext } from "~/components/pullRequest/pullRequestDetail.logic";
 
 import {
   asKnownContextRecord,
@@ -483,6 +484,22 @@ describe("reviewCommentContextLabel", () => {
   it("names the pull request a selection came from", () => {
     expect(reviewCommentContextLabel(selection("pull-request:42"))).toBe("#42 page.tsx L12 to L18");
     expect(reviewCommentContextLabel(selection("turn-diff"))).toBe("page.tsx L12 to L18");
+  });
+
+  it("names a whole stack by its number instead of its top layer", () => {
+    const reference = buildPullRequestReferenceContext({
+      number: 4812,
+      title: "Move session refresh into AuthService",
+      url: "https://github.com/acme/app/pull/4812",
+      headBranch: "auth-3",
+      baseBranch: "auth-2",
+      state: "open",
+      isDraft: false,
+      stack: { number: 12, size: 3, base: "main", layers: [4810, 4811, 4812] },
+    });
+    expect(reviewCommentContextLabel(reference)).toBe("Stack 12");
+    expect(reference.text).toContain("whole native stack 12: 3 layers into `main`");
+    expect(reference.id).toBe("pr-stack-reference:https://github.com/acme/app/pull/4812:12");
   });
 });
 

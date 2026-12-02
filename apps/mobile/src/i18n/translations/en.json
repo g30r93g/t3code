@@ -5842,6 +5842,7 @@
   "35325225704f953e": "Retry or remove the failed attachment",
   "79da500ca91c35a5": ["Remove context items until there are at most ", ["max"], "."],
   "01a507dd2f1371f2": "This draft has too much context to send. Remove some context items and try again.",
+  "ab4d395fae603b7b": ["Stack ", ["number"]],
   "b62a86a779ee0f28": "This context selection is too large to copy. Select fewer items.",
   "9fbedce24b1cdb36": "Remove some context items from the draft before pasting more.",
   "33daf35a0a576a16": "Attachment limit reached",
@@ -11546,6 +11547,16 @@
   "7622fc5f36567f48": "Ask a side question in a new side chat",
   "fc03ea4f0b8998b7": "Same as /side",
   "1569c234ac53787a": "Start a fresh session",
+  "36d59b2149dbbc35": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " layer into ", ["base"]],
+        "other": [["count"], " layers into ", ["base"]]
+      }
+    ]
+  ],
   "1dababaacd5f2de7": "Pull requests are unavailable for this project.",
   "4c363d865e9f082e": "Choose a project",
   "3b9a568cd929340c": [

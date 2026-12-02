@@ -6011,6 +6011,7 @@
   "35325225704f953e": "Fehlgeschlagenen Anhang erneut versuchen oder entfernen",
   "79da500ca91c35a5": ["Entferne Kontextelemente, bis es höchstens ", ["max"], " sind."],
   "01a507dd2f1371f2": "Dieser Entwurf hat zu viel Kontext zum Senden. Entferne einige Kontextelemente und versuch es erneut.",
+  "ab4d395fae603b7b": ["Stack ", ["number"]],
   "b62a86a779ee0f28": "Diese Kontextauswahl ist zu groß zum Kopieren. Wähle weniger Elemente aus.",
   "9fbedce24b1cdb36": "Entferne einige Kontextelemente aus dem Entwurf, bevor du weitere einfügst.",
   "33daf35a0a576a16": "Anhanglimit erreicht",
@@ -11784,6 +11785,16 @@
   "7622fc5f36567f48": "Eine Nebenfrage in einem neuen Nebenchat stellen",
   "fc03ea4f0b8998b7": "Wie /side",
   "1569c234ac53787a": "Neue Sitzung starten",
+  "36d59b2149dbbc35": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Ebene in ", ["base"]],
+        "other": [["count"], " Ebenen in ", ["base"]]
+      }
+    ]
+  ],
   "1dababaacd5f2de7": "Pull Requests sind für dieses Projekt nicht verfügbar.",
   "4c363d865e9f082e": "Projekt auswählen",
   "3b9a568cd929340c": [

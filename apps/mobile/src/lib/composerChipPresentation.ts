@@ -109,6 +109,11 @@ const PULL_REQUEST_CHIP_PRESENTATIONS = {
   closed: { accent: "#d55665", icon: "git-pull-request-closed" },
 } as const satisfies Record<string, ContextChipPresentation>;
 
+const PULL_REQUEST_STACK_CHIP_PRESENTATION: ContextChipPresentation = {
+  accent: CONTEXT_CHIP_PRESENTATIONS["pull-request"].accent,
+  icon: "layers",
+};
+
 export function contextChipPresentation(
   kind: string,
   record?: {
@@ -119,6 +124,7 @@ export function contextChipPresentation(
     readonly pullRequest?: {
       readonly state?: string;
       readonly isDraft?: boolean;
+      readonly stack?: unknown;
     };
   },
 ): ContextChipPresentation {
@@ -137,6 +143,7 @@ export function contextChipPresentation(
           : kind;
   if (presentationKind === "pull-request") {
     const pullRequest = record?.pullRequest;
+    if (pullRequest?.stack) return PULL_REQUEST_STACK_CHIP_PRESENTATION;
     const state =
       pullRequest?.state === "open" && pullRequest.isDraft === true
         ? "draft"

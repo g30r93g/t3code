@@ -25,6 +25,7 @@ import { ProviderIcon } from "../../components/ProviderIcon";
 import type { MessageResolver } from "../../i18n/messages";
 import { cn } from "../../lib/cn";
 import type { ModelOption } from "../../lib/modelOptions";
+import { PullRequestGlyph } from "../pull-requests/pullRequestGlyphs";
 import { pullRequestStatus } from "../pull-requests/pullRequestStatus";
 export type ComposerCommandItem =
   | {
@@ -124,7 +125,9 @@ const SKILL_SOURCE_SYMBOL_BY_KIND: Record<ProviderSkillSourceKind, AppSymbolName
 function itemIcon(item: ComposerCommandItem): AppSymbolName | null {
   switch (item.type) {
     case "pull-request":
-      return pullRequestStatus(item.pullRequest).icon;
+      return item.pullRequest.stack
+        ? PullRequestGlyph.stack
+        : pullRequestStatus(item.pullRequest).icon;
     case "slash-command":
     case "provider-slash-command":
       return "terminal";
@@ -211,7 +214,7 @@ const CommandRow = memo(function CommandRow(props: {
           name={iconName}
           size={14}
           tintColorClassName={
-            props.item.type === "pull-request"
+            props.item.type === "pull-request" && !props.item.pullRequest.stack
               ? pullRequestStatus(props.item.pullRequest).tint
               : "accent-icon-subtle"
           }

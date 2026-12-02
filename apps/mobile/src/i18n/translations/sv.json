@@ -5915,6 +5915,7 @@
   "35325225704f953e": "Försök igen eller ta bort den misslyckade bilagan",
   "79da500ca91c35a5": ["Ta bort kontextobjekt tills det finns högst ", ["max"], "."],
   "01a507dd2f1371f2": "Utkastet har för mycket kontext för att skickas. Ta bort några kontextobjekt och försök igen.",
+  "ab4d395fae603b7b": ["Stack ", ["number"]],
   "b62a86a779ee0f28": "Det här kontexturvalet är för stort att kopiera. Välj färre objekt.",
   "9fbedce24b1cdb36": "Ta bort några kontextobjekt från utkastet innan du klistrar in mer.",
   "33daf35a0a576a16": "Gränsen för bilagor har nåtts",
@@ -11644,6 +11645,16 @@
   "7622fc5f36567f48": "Ställ en sidofråga i en ny sidochatt",
   "fc03ea4f0b8998b7": "Samma som /side",
   "1569c234ac53787a": "Starta en ny session",
+  "36d59b2149dbbc35": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " lager till ", ["base"]],
+        "other": [["count"], " lager till ", ["base"]]
+      }
+    ]
+  ],
   "1dababaacd5f2de7": "Pull requests är inte tillgängliga för det här projektet.",
   "4c363d865e9f082e": "Välj ett projekt",
   "3b9a568cd929340c": [

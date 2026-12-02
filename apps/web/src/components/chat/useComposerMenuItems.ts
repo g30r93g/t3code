@@ -1,4 +1,4 @@
-import { useGT, useMessages } from "gt-react";
+import { part, plural, useGT, useMessages } from "gt-react";
 import {
   legacyThreadPullRequestKey,
   threadPullRequestKeyOf,
@@ -21,6 +21,7 @@ import type {
   ThreadPullRequestLink,
 } from "@t3tools/contracts";
 import {
+  composerPullRequestStacks,
   composerPullRequestsFromLinks,
   filterComposerPullRequestMatches,
   withLinkedComposerPullRequestsFirst,
@@ -405,24 +406,54 @@ export function useComposerMenuItems({
             query: composerTrigger.query,
             limit: COMPOSER_PULL_REQUEST_RESULT_LIMIT,
           });
-      return matches.map((pullRequest) => ({
-        id: `pull-request:${pullRequest.projectId}:${threadPullRequestKeyOf(pullRequest)}`,
-        type: "pull-request",
-        pullRequest: {
-          number: pullRequest.number,
-          title: pullRequest.title,
-          url: pullRequest.url,
-          headBranch: pullRequest.headBranch,
-          baseBranch: pullRequest.baseBranch,
-          state: pullRequest.state,
-          isDraft: pullRequest.isDraft,
-        },
-        label: `#${pullRequest.number}`,
-        description:
-          pullRequest.repository.trim().toLowerCase() === pullRequestRepository.trim().toLowerCase()
-            ? pullRequest.title
-            : `${pullRequest.repository} · ${pullRequest.title}`,
-      }));
+      const stacks = composerPullRequestStacks({
+        matches,
+        entries: [...exactPullRequest, ...(pullRequestLookup.data?.entries ?? [])],
+        projectId: pullRequestProjectId,
+        repository: pullRequestRepository,
+        query: composerTrigger.query,
+      }).map(({ top, stack }) => {
+        const count = stack.size;
+        const base = stack.base;
+        return {
+          id: `pull-request-stack:${top.projectId}:${top.repository}:${stack.number}`,
+          type: "pull-request" as const,
+          pullRequest: {
+            number: top.number,
+            title: top.title,
+            url: top.url,
+            headBranch: top.headBranch,
+            baseBranch: top.baseBranch,
+            state: top.state,
+            isDraft: top.isDraft,
+            stack,
+          },
+          label: gt({ context: "pull request stack" })`Stack ${{ number: stack.number }}`,
+          description: gt`${plural({ count }, { one: part`${{ count }} layer into ${{ base }}`, other: part`${{ count }} layers into ${{ base }}` })}`,
+        };
+      });
+      return [
+        ...stacks,
+        ...matches.map((pullRequest) => ({
+          id: `pull-request:${pullRequest.projectId}:${threadPullRequestKeyOf(pullRequest)}`,
+          type: "pull-request" as const,
+          pullRequest: {
+            number: pullRequest.number,
+            title: pullRequest.title,
+            url: pullRequest.url,
+            headBranch: pullRequest.headBranch,
+            baseBranch: pullRequest.baseBranch,
+            state: pullRequest.state,
+            isDraft: pullRequest.isDraft,
+          },
+          label: `#${pullRequest.number}`,
+          description:
+            pullRequest.repository.trim().toLowerCase() ===
+            pullRequestRepository.trim().toLowerCase()
+              ? pullRequest.title
+              : `${pullRequest.repository} · ${pullRequest.title}`,
+        })),
+      ];
     }
     return [];
   })();

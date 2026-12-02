@@ -1,4 +1,9 @@
-import type { ThreadPullRequestKey, ThreadPullRequestLink } from "@t3tools/contracts";
+import type {
+  PullRequestContextMetadata,
+  PullRequestStackMembership,
+  ThreadPullRequestKey,
+  ThreadPullRequestLink,
+} from "@t3tools/contracts";
 
 import { foldPullRequestCompletionSearch } from "./pullRequestComposerTrigger.ts";
 import { visibleThreadPullRequests } from "./threadPullRequests.ts";
@@ -109,4 +114,72 @@ export function withLinkedComposerPullRequestsFirst<
     0,
     input.limit,
   );
+}
+
+export type ComposerPullRequestStack = NonNullable<PullRequestContextMetadata["stack"]>;
+
+/**
+ * The native stacks a `#` query reaches: the stacks of the pull requests it matched, and the
+ * stack it names by number. Built from the listed entries, so it costs no extra host read.
+ */
+export function composerPullRequestStacks<
+  Entry extends ComposerPullRequestMatch & {
+    readonly stack?: PullRequestStackMembership | undefined;
+  },
+>(input: {
+  readonly matches: ReadonlyArray<ComposerPullRequestMatch>;
+  readonly entries: ReadonlyArray<Entry>;
+  readonly projectId: string;
+  readonly repository: string;
+  readonly query: string;
+}): ReadonlyArray<{ readonly top: Entry; readonly stack: ComposerPullRequestStack }> {
+  const repository = input.repository.trim().toLowerCase();
+  const members = input.entries.filter(
+    (entry) =>
+      entry.stack !== undefined &&
+      entry.projectId === input.projectId &&
+      entry.repository.trim().toLowerCase() === repository,
+  );
+  const stackOf = new Map(members.map((entry) => [entry.number, entry.stack!.number]));
+  const queryNumber = /^\d+$/u.test(input.query) ? Number(input.query) : Number.NaN;
+  const named = members.some((entry) => entry.stack!.number === queryNumber) ? [queryNumber] : [];
+  const stackNumbers = new Set([
+    ...named,
+    ...input.matches.flatMap((match) => {
+      const number = stackOf.get(match.number);
+      return number === undefined ? [] : [number];
+    }),
+  ]);
+  return [...stackNumbers].flatMap((number) => {
+    const layersByNumber = new Map(
+      members
+        .filter((entry) => entry.stack!.number === number)
+        .map((entry) => [entry.number, entry]),
+    );
+    const layers = [...layersByNumber.values()].sort(
+      (left, right) => left.stack!.position - right.stack!.position,
+    );
+    const top = layers.at(-1);
+    if (top === undefined) return [];
+    return [
+      {
+        top,
+        stack: {
+          number,
+          size: Math.max(top.stack!.size, layers.length),
+          base: top.stack!.base,
+          layers: layers.slice(-100).map((entry) => entry.number),
+        },
+      },
+    ];
+  });
+}
+
+/** The agent-facing line that widens a pull request reference to its whole stack. */
+export function composerPullRequestStackText(stack: ComposerPullRequestStack): string {
+  const layers = stack.layers.map((number) => `#${number}`).join(", ");
+  const start = `The user means the whole native stack ${stack.number}: ${stack.size} layers into \`${stack.base}\``;
+  return stack.layers.length >= stack.size
+    ? `${start}, bottom to top ${layers}. The one above is its top layer.`
+    : `${start}. Only ${layers} were listed here, so read the full stack from the host before acting on it.`;
 }

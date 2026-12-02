@@ -59,7 +59,7 @@ import {
 } from "@t3tools/client-runtime/composer-model-mentions";
 import { useAtomRefresh } from "@effect/atom-react";
 import { Atom } from "effect/reactivity";
-import { msg, useGT, useMessages } from "gt-react-native";
+import { msg, part, plural, useGT, useMessages } from "gt-react-native";
 import { useEffect, useState } from "react";
 
 import type { ComposerEditorSelection } from "../../components/ComposerEditor";
@@ -386,25 +386,48 @@ export function useComposerCommandMenu({
     if (!trigger) return [];
 
     if (trigger.kind === "pull-request") {
-      return pullRequestSearch.entries.map((entry) => ({
-        id: `pr:${entry.projectId}:${threadPullRequestKeyOf(entry)}`,
-        type: "pull-request",
-        pullRequest: {
-          number: entry.number,
-          title: entry.title,
-          url: entry.url,
-          headBranch: entry.headBranch,
-          baseBranch: entry.baseBranch,
-          state: entry.state,
-          isDraft: entry.isDraft,
-        },
-        label: `#${entry.number}`,
-        description: `${entry.isDraft ? gt({ context: "pull request state" })`Draft` : messages(PULL_REQUEST_STATE_LABELS[entry.state])} · ${
-          entry.repository.toLowerCase() === pullRequestRepository?.toLowerCase()
-            ? ""
-            : `${entry.repository} · `
-        }${entry.title}`,
-      }));
+      const stacks = pullRequestSearch.stacks.map(({ top, stack }): ComposerCommandItem => {
+        const count = stack.size;
+        const base = stack.base;
+        return {
+          id: `pr-stack:${top.projectId}:${top.repository}:${stack.number}`,
+          type: "pull-request",
+          pullRequest: {
+            number: top.number,
+            title: top.title,
+            url: top.url,
+            headBranch: top.headBranch,
+            baseBranch: top.baseBranch,
+            state: top.state,
+            isDraft: top.isDraft,
+            stack,
+          },
+          label: gt`Stack ${{ number: stack.number }}`,
+          description: gt`${plural({ count }, { one: part`${{ count }} layer into ${{ base }}`, other: part`${{ count }} layers into ${{ base }}` })}`,
+        };
+      });
+      return [
+        ...stacks,
+        ...pullRequestSearch.entries.map((entry): ComposerCommandItem => ({
+          id: `pr:${entry.projectId}:${threadPullRequestKeyOf(entry)}`,
+          type: "pull-request",
+          pullRequest: {
+            number: entry.number,
+            title: entry.title,
+            url: entry.url,
+            headBranch: entry.headBranch,
+            baseBranch: entry.baseBranch,
+            state: entry.state,
+            isDraft: entry.isDraft,
+          },
+          label: `#${entry.number}`,
+          description: `${entry.isDraft ? gt({ context: "pull request state" })`Draft` : messages(PULL_REQUEST_STATE_LABELS[entry.state])} · ${
+            entry.repository.toLowerCase() === pullRequestRepository?.toLowerCase()
+              ? ""
+              : `${entry.repository} · `
+          }${entry.title}`,
+        })),
+      ];
     }
 
     if (trigger.kind === "slash-command") {

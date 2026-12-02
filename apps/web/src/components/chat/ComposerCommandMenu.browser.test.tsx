@@ -117,3 +117,50 @@ it("keeps descriptions closed when slash search results arrive after focus leave
   await expect.element(outside).toHaveFocus();
   expect(tooltipText()).toBeNull();
 });
+
+it("marks a stack row with the stack icon instead of its top layer's state", async () => {
+  const pullRequest = {
+    number: 4812,
+    title: "Move session refresh into AuthService",
+    url: "https://github.com/acme/app/pull/4812",
+    headBranch: "auth-3",
+    baseBranch: "auth-2",
+    state: "merged" as const,
+    isDraft: false,
+  };
+  await using screen = await render(
+    <div className="w-80">
+      <ComposerCommandMenu
+        listId="suggestions"
+        items={[
+          {
+            id: "pull-request-stack:p:acme/app:12",
+            type: "pull-request",
+            pullRequest: {
+              ...pullRequest,
+              stack: { number: 12, size: 3, base: "main", layers: [4810, 4811, 4812] },
+            },
+            label: "Stack 12",
+            description: "3 layers into main",
+          },
+          {
+            id: "pull-request:p:4812",
+            type: "pull-request",
+            pullRequest,
+            label: "#4812",
+            description: pullRequest.title,
+          },
+        ]}
+        resolvedTheme="light"
+        isLoading={false}
+        triggerKind="pull-request"
+        activeItemId={null}
+        onHighlightedItemChange={() => {}}
+        onSelect={() => {}}
+      />
+    </div>,
+  );
+  await expect.element(screen.getByRole("img", { name: "Stack" })).toBeVisible();
+  await expect.element(screen.getByRole("img", { name: "Merged" })).toBeVisible();
+  expect(screen.getByRole("img").elements()).toHaveLength(2);
+});

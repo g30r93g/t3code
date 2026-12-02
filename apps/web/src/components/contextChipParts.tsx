@@ -1,5 +1,5 @@
 import type { EnvironmentId, PullRequestContextMetadata } from "@t3tools/contracts";
-import { useGT } from "gt-react";
+import { part, plural, useGT } from "gt-react";
 import { CircleDashedIcon, FilmIcon, ImageIcon } from "lucide-react";
 import {
   useEffect,
@@ -12,7 +12,10 @@ import {
 import { useAssetUrlState } from "~/assets/assetUrls";
 import { documentChipKindForFileName } from "~/pierre-icons";
 
-import { PULL_REQUEST_STATE_PRESENTATION } from "~/components/pullRequest/pullRequestIcons";
+import {
+  PULL_REQUEST_STATE_PRESENTATION,
+  PullRequestGlyph,
+} from "~/components/pullRequest/pullRequestIcons";
 import type { PullRequestContextDisplayState } from "~/lib/composerContextRecords";
 import { PierreEntryIcon } from "./chat/PierreEntryIcon";
 import { middleTruncateAttachmentName } from "./composerInlineChip";
@@ -108,6 +111,29 @@ export function PullRequestChip(props: {
   const displayState =
     props.metadata.state === "open" && props.metadata.isDraft ? "draft" : props.metadata.state;
   const StateIcon = PULL_REQUEST_STATE_PRESENTATION[displayState].Icon;
+  const stack = props.metadata.stack;
+  if (stack !== undefined) {
+    const count = stack.size;
+    const base = stack.base;
+    return (
+      <SharedTooltipTrigger
+        render={
+          <ContextChip
+            kind="pull-request"
+            render={<button type="button" />}
+            aria-label={gt`Open ${{ label: props.label }}`}
+            data-markdown-copy={props.copyMarkdown}
+            onClick={(event) => props.onOpen(event, props.metadata.url)}
+            onAuxClick={(event) => props.onOpen(event, props.metadata.url)}
+          >
+            <PullRequestGlyph.stack />
+            <ContextChipLabel>{props.label}</ContextChipLabel>
+          </ContextChip>
+        }
+        label={gt`${plural({ count }, { one: part`${{ count }} layer into ${{ base }}`, other: part`${{ count }} layers into ${{ base }}` })}`}
+      />
+    );
+  }
   const button = (
     <ContextChip
       kind={props.kind}

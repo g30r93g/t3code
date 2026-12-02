@@ -140,4 +140,13 @@ describe("contextChipPresentation", () => {
   it("draws a mentioned machine as a machine, not the generic file chip", () => {
     expect(contextChipPresentation("environment")).toEqual({ accent: "#3f9a4f", icon: "server" });
   });
+
+  it("draws a stack reference as a stack, whatever its top layer's state", () => {
+    expect(
+      contextChipPresentation("review-comment", {
+        sectionId: "pull-request:4812",
+        pullRequest: { state: "merged", isDraft: false, stack: { number: 12 } },
+      }).icon,
+    ).toBe("layers");
+  });
 });

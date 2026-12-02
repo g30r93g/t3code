@@ -5989,6 +5989,7 @@
     " au maximum."
   ],
   "01a507dd2f1371f2": "Ce brouillon contient trop de contexte pour être envoyé. Retirez des éléments de contexte et réessayez.",
+  "ab4d395fae603b7b": ["Pile ", ["number"]],
   "b62a86a779ee0f28": "Cette sélection de contexte est trop volumineuse pour être copiée. Sélectionnez moins d’éléments.",
   "9fbedce24b1cdb36": "Retirez des éléments de contexte du brouillon avant d’en coller d’autres.",
   "33daf35a0a576a16": "Limite de pièces jointes atteinte",
@@ -11791,6 +11792,16 @@
   "7622fc5f36567f48": "Poser une question annexe dans une nouvelle discussion annexe",
   "fc03ea4f0b8998b7": "Identique à /side",
   "1569c234ac53787a": "Démarrer une nouvelle session",
+  "36d59b2149dbbc35": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " couche vers ", ["base"]],
+        "other": [["count"], " couches vers ", ["base"]]
+      }
+    ]
+  ],
   "1dababaacd5f2de7": "Les pull requests ne sont pas disponibles pour ce projet.",
   "4c363d865e9f082e": "Choisir un projet",
   "3b9a568cd929340c": [

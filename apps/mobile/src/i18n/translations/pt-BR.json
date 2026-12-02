@@ -5954,6 +5954,7 @@
   "35325225704f953e": "Tente novamente ou remova o anexo com falha",
   "79da500ca91c35a5": ["Remova itens de contexto até restarem no máximo ", ["max"], "."],
   "01a507dd2f1371f2": "Este rascunho tem contexto demais para enviar. Remova alguns itens de contexto e tente novamente.",
+  "ab4d395fae603b7b": ["Pilha ", ["number"]],
   "b62a86a779ee0f28": "Esta seleção de contexto é grande demais para copiar. Selecione menos itens.",
   "9fbedce24b1cdb36": "Remova alguns itens de contexto do rascunho antes de colar mais.",
   "33daf35a0a576a16": "Limite de anexos atingido",
@@ -11743,6 +11744,16 @@
   "7622fc5f36567f48": "Fazer uma pergunta paralela em um novo chat paralelo",
   "fc03ea4f0b8998b7": "Igual a /side",
   "1569c234ac53787a": "Iniciar uma sessão nova",
+  "36d59b2149dbbc35": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " camada em ", ["base"]],
+        "other": [["count"], " camadas em ", ["base"]]
+      }
+    ]
+  ],
   "1dababaacd5f2de7": "Os pull requests não estão disponíveis para este projeto.",
   "4c363d865e9f082e": "Escolha um projeto",
   "3b9a568cd929340c": [

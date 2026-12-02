@@ -3,6 +3,8 @@ import { describe, expect, it } from "vite-plus/test";
 import type { ThreadPullRequestKey, ThreadPullRequestLink } from "@t3tools/contracts";
 
 import {
+  composerPullRequestStackText,
+  composerPullRequestStacks,
   composerPullRequestsFromLinks,
   filterComposerPullRequestMatches,
   withLinkedComposerPullRequestsFirst,
@@ -219,5 +221,86 @@ describe("linked pull requests", () => {
         limit: 10,
       }).map((match) => match.title),
     ).toEqual(["Έλεγχος σύνδεσης"]);
+  });
+});
+
+describe("composerPullRequestStacks", () => {
+  const layer = (
+    number: number,
+    stackNumber: number,
+    position: number,
+    repository = "owner/repo",
+  ) => ({
+    ...entry(number, "2026-01-01"),
+    repository,
+    stack: { number: stackNumber, position, size: 3, base: "main" },
+  });
+  const entries = [
+    layer(4812, 12, 3),
+    layer(4810, 12, 1),
+    layer(4811, 12, 2),
+    layer(4900, 13, 1, "other/repo"),
+    entry(4700, "2026-01-01"),
+  ];
+
+  it("offers the stack of a matched layer, topped by its highest layer", () => {
+    const [result, ...rest] = composerPullRequestStacks({
+      matches: [entry(4811, "2026-01-01"), entry(4700, "2026-01-01")],
+      entries,
+      projectId: "p1",
+      repository: "owner/repo",
+      query: "auth",
+    });
+    expect(rest).toEqual([]);
+    expect(result?.top.number).toBe(4812);
+    expect(result?.stack).toEqual({
+      number: 12,
+      size: 3,
+      base: "main",
+      layers: [4810, 4811, 4812],
+    });
+  });
+
+  it("offers a stack named by number and ignores other repositories", () => {
+    const named = composerPullRequestStacks({
+      matches: [],
+      entries,
+      projectId: "p1",
+      repository: "owner/repo",
+      query: "12",
+    });
+    expect(named.map((result) => result.stack.number)).toEqual([12]);
+    expect(
+      composerPullRequestStacks({
+        matches: [],
+        entries,
+        projectId: "p1",
+        repository: "owner/repo",
+        query: "13",
+      }),
+    ).toEqual([]);
+  });
+});
+
+describe("composerPullRequestStackText", () => {
+  it("names the stack, its base and its layers bottom to top", () => {
+    expect(
+      composerPullRequestStackText({
+        number: 12,
+        size: 3,
+        base: "main",
+        layers: [4810, 4811, 4812],
+      }),
+    ).toBe(
+      "The user means the whole native stack 12: 3 layers into `main`, bottom to top #4810, #4811, #4812. The one above is its top layer.",
+    );
+  });
+
+  it("says when only some layers were listed", () => {
+    expect(
+      composerPullRequestStackText({ number: 12, size: 6, base: "main", layers: [4810, 4812] }),
+    ).toBe(
+      "The user means the whole native stack 12: 6 layers into `main`. Only #4810, #4812 were listed here, so read the full stack from the host before acting on it.",
+    );
   });
 });

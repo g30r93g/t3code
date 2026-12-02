@@ -102,6 +102,11 @@ export function reviewCommentContextLabel(
   comment: ReviewCommentPresentation,
   resolve?: MessageResolver,
 ): string {
+  const stack = comment.pullRequest?.stack;
+  if (stack !== undefined) {
+    const number = stack.number;
+    return (resolve ?? mFallback)(msg({ context: "pull request stack" })`Stack ${{ number }}`);
+  }
   const pullRequestNumber = pullRequestContextNumber(comment);
   if (isPullRequestSummaryContext(comment) && pullRequestNumber !== null) {
     return `#${pullRequestNumber}`;

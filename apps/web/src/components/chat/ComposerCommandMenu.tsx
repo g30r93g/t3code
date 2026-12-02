@@ -37,6 +37,7 @@ import { PierreEntryIcon } from "./PierreEntryIcon";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { ComposerBanner } from "./ComposerBanner";
 import { resolvePullRequestState } from "../pullRequest/pullRequestPresentation";
+import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
 
 export type ComposerCommandItem =
   | {
@@ -281,7 +282,15 @@ const ComposerCommandMenuItem = memo(function ComposerCommandMenuItem(props: {
   const isSlashSkill =
     props.triggerKind === "slash-command" && props.item.type === "skill" ? props.item.skill : null;
   const pullRequestPresentation =
-    props.item.type === "pull-request" ? resolvePullRequestState(props.item.pullRequest, m) : null;
+    props.item.type !== "pull-request"
+      ? null
+      : props.item.pullRequest.stack
+        ? {
+            Icon: PullRequestGlyph.stack,
+            label: m(STACK_ICON_LABEL),
+            toneClassName: "text-secondary-label",
+          }
+        : resolvePullRequestState(props.item.pullRequest, m);
   const descriptionRef = useRef<HTMLSpanElement>(null);
   const [descriptionTruncated, setDescriptionTruncated] = useState(false);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- measures the rendered description so only cut-off text gets a tooltip
@@ -383,6 +392,8 @@ export function composerSuggestionOptionId(listId: string, itemId: string): stri
   // JSON escapes lone UTF-16 surrogates before URI encoding without losing identity.
   return `${listId}-${encodeURIComponent(JSON.stringify(itemId))}`;
 }
+
+const STACK_ICON_LABEL = msg({ context: "pull request stack icon" })`Stack`;
 
 const LISTBOX_LABEL_BY_TRIGGER: Record<ComposerTriggerKind, string> = {
   path: msg("Files and folders"),

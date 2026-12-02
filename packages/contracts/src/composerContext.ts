@@ -85,6 +85,16 @@ export const PullRequestContextMetadata = Schema.Struct({
   baseBranch: ShortString,
   state: Schema.Literals(["open", "closed", "merged"]),
   isDraft: Schema.Boolean,
+  /** Set when the user means the whole native stack; the pull request above is its top layer. */
+  stack: Schema.optionalKey(
+    Schema.Struct({
+      number: PositiveInt,
+      size: PositiveInt,
+      base: ShortString,
+      /** Layer numbers bottom to top, as far as the client had them listed. */
+      layers: Schema.Array(PositiveInt).check(Schema.isMaxLength(100)),
+    }),
+  ),
 });
 export type PullRequestContextMetadata = typeof PullRequestContextMetadata.Type;
 

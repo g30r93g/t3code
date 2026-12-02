@@ -8264,6 +8264,17 @@
   "eae64567c6b7f98a": "Dieser Kontext ist nicht mehr verfügbar. Entferne ihn oder hänge ihn erneut an.",
   "2015dc02d7941a79": "Screenshot nicht verfügbar",
   "2011a2b6ad6ad620": [["label"], ". Details anzeigen"],
+  "7a1900b7ac10f58e": [["label"], " öffnen"],
+  "36d59b2149dbbc35": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Ebene in ", ["base"]],
+        "other": [["count"], " Ebenen in ", ["base"]]
+      }
+    ]
+  ],
   "235efc13ab0959f1": [["kind"], " ", ["label"], " öffnen: ", ["title"]],
   "d8b012879dd4aea8": ["Bildanhang, ", ["name"], ", ", ["size"]],
   "c8cd74c7315ff2e9": ["Nicht verfügbarer Kontext, ", ["label"]],
@@ -8751,6 +8762,7 @@
   "28d98f7503ffc06c": ["Z. ", ["start"], " (vorher)"],
   "f5891060a52467c2": ["Z. ", ["start"], " bis Z. ", ["end"], " (vorher)"],
   "f6297a96d28466a3": ["Z. ", ["start"], " bis Z. ", ["end"]],
+  "22cda265d66d69d9": ["Stack ", ["number"]],
   "a1578428b5f6df44": "Dateikommentar",
   "3abbdc3094b1008f": "Review-Leitfaden",
   "ceaff808ba0d18b9": ["Review von PR #", ["number"]],
@@ -9364,6 +9376,7 @@
   "8af18b4dc099e213": ["Codesprache: ", ["language"]],
   "62e73a0258ffec13": "Sprachen durchsuchen",
   "71d8b593668d2106": "Keine passenden Sprachen.",
+  "24724a7af72d9fcb": "Stack",
   "f7801b67d901b54d": "Dateien und Ordner",
   "b6bcd5a674924f68": "Pull Requests",
   "a1959ad320a84f28": "Befehle",
