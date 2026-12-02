@@ -270,7 +270,13 @@ export function useComposerPullRequestSearch(input: {
         exact.isPending ||
         stackByNumber.isPending ||
         namedStackTopDetail.isPending),
-    error: list.error ?? list.data?.errors[0]?.message ?? exact.error,
+    // A stack's number names no pull request, so the exact lookup's miss is not an error then.
+    error:
+      list.error ??
+      list.data?.errors[0]?.message ??
+      (named.length > 0 || stackByNumber.isPending || namedStackTopDetail.isPending
+        ? undefined
+        : exact.error),
   };
 }
 

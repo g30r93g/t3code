@@ -276,7 +276,7 @@ export function ComposerContextSheet(props: {
             {record.kind === "review-comment" ? (
               <>
                 {record.pullRequest?.stack ? (
-                  <StackContextField label={record.label} stack={record.pullRequest.stack} />
+                  <StackContextField stack={record.pullRequest.stack} />
                 ) : record.pullRequest ? (
                   <ContextField
                     label={`#${record.pullRequest.number} · ${
@@ -509,16 +509,13 @@ export function ComposerContextSheet(props: {
   );
 }
 
-function StackContextField(props: {
-  label: string;
-  stack: NonNullable<PullRequestContextMetadata["stack"]>;
-}) {
+function StackContextField(props: { stack: NonNullable<PullRequestContextMetadata["stack"]> }) {
   const gt = useGT();
   const count = props.stack.size;
   const base = props.stack.base;
   return (
     <ContextField
-      label={`${props.label} · ${gt`${plural({ count }, { one: part`${{ count }} layer into ${{ base }}`, other: part`${{ count }} layers into ${{ base }}` })}`}`}
+      label={gt`${plural({ count }, { one: part`${{ count }} layer into ${{ base }}`, other: part`${{ count }} layers into ${{ base }}` })}`}
       value={props.stack.layers.map((number) => `#${number}`).join(", ")}
     />
   );
