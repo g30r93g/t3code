@@ -40,6 +40,9 @@ vi.mock("./ui/Sheet", () => ({ Sheet: () => null }));
 vi.mock("./ui/VideoPreviewModal", () => ({ VideoPreviewModal: () => null }));
 vi.mock("./ComposerContextAttachment", () => ({ ComposerContextAttachment: () => null }));
 vi.mock("../native/useOpenPullRequest", () => ({ useOpenPullRequest: () => vi.fn() }));
+vi.mock("../state/entities", () => ({ useProjects: () => [] }));
+vi.mock("../state/query", () => ({ useEnvironmentQuery: () => ({ data: null }) }));
+vi.mock("../state/pull-requests", () => ({ composerPullRequests: {} }));
 vi.mock("../features/files/SourceFileSurface", () => ({ SourceFileSurface: () => null }));
 vi.mock("../features/review/ReviewCommentCard", () => ({
   ReviewCommentCard: () => null,

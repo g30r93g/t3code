@@ -17,6 +17,9 @@ import { formatAttachmentSize } from "@t3tools/client-runtime/state/attachments"
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { changeRequestTermKind } from "../lib/changeRequestTerm";
 import { videoMimeType } from "@t3tools/shared/video";
+import { useProjects } from "../state/entities";
+import { useEnvironmentQuery } from "../state/query";
+import { composerPullRequests } from "../state/pull-requests";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -213,6 +216,22 @@ export function ComposerContextSheet(props: {
     ).changeRequest,
   );
   const terminal = record?.kind === "terminal" && !("payload" in record) ? record : null;
+  const openPullRequestUrl = (url: string) => {
+    props.onClose();
+    void openPullRequest(url).catch(() =>
+      Dialog.alert(
+        gt`Could not open ${select(
+          { term },
+          {
+            mr: "merge request",
+            cr: "change request",
+            other: "pull request",
+          },
+        )}`,
+        gt`Try again when connected.`,
+      ),
+    );
+  };
   return (
     <Sheet title={terminal?.terminalLabel ?? props.label} onClose={props.onClose}>
       <ScrollView
@@ -276,18 +295,15 @@ export function ComposerContextSheet(props: {
             {record.kind === "review-comment" ? (
               <>
                 {record.pullRequest?.stack ? (
-                  <StackContextField stack={record.pullRequest.stack} />
+                  <StackContextField
+                    pullRequest={record.pullRequest}
+                    stack={record.pullRequest.stack}
+                    environmentId={props.environmentId}
+                    onOpen={openPullRequestUrl}
+                  />
                 ) : record.pullRequest ? (
                   <ContextField
-                    label={`#${record.pullRequest.number} · ${
-                      record.pullRequest.isDraft
-                        ? gt({ context: "pull request state" })`draft`
-                        : record.pullRequest.state === "open"
-                          ? gt({ context: "pull request state" })`open`
-                          : record.pullRequest.state === "closed"
-                            ? gt({ context: "pull request state" })`closed`
-                            : gt({ context: "pull request state" })`merged`
-                    }`}
+                    label={`#${record.pullRequest.number} · ${pullRequestStateText(gt, record.pullRequest)}`}
                     value={`${record.pullRequest.title}\n${record.pullRequest.headBranch} → ${record.pullRequest.baseBranch}`}
                   />
                 ) : null}
@@ -443,22 +459,7 @@ export function ComposerContextSheet(props: {
         {pullRequestUrl && /^https?:\/\//i.test(pullRequestUrl) ? (
           <Pressable
             accessibilityRole="link"
-            onPress={() => {
-              props.onClose();
-              void openPullRequest(pullRequestUrl).catch(() =>
-                Dialog.alert(
-                  gt`Could not open ${select(
-                    { term },
-                    {
-                      mr: "merge request",
-                      cr: "change request",
-                      other: "pull request",
-                    },
-                  )}`,
-                  gt`Try again when connected.`,
-                ),
-              );
-            }}
+            onPress={() => openPullRequestUrl(pullRequestUrl)}
             className="rounded-xl bg-subtle p-4"
           >
             <Text className="text-foreground">
@@ -509,14 +510,77 @@ export function ComposerContextSheet(props: {
   );
 }
 
-function StackContextField(props: { stack: NonNullable<PullRequestContextMetadata["stack"]> }) {
+function pullRequestStateText(
+  gt: ReturnType<typeof useGT>,
+  pullRequest: { readonly isDraft?: boolean | undefined; readonly state: string },
+) {
+  if (pullRequest.isDraft) return gt({ context: "pull request state" })`draft`;
+  if (pullRequest.state === "open") return gt({ context: "pull request state" })`open`;
+  if (pullRequest.state === "closed") return gt({ context: "pull request state" })`closed`;
+  return gt({ context: "pull request state" })`merged`;
+}
+
+function StackContextField(props: {
+  pullRequest: PullRequestContextMetadata;
+  stack: NonNullable<PullRequestContextMetadata["stack"]>;
+  environmentId: EnvironmentId | undefined;
+  onOpen: (url: string) => void;
+}) {
   const gt = useGT();
-  const count = props.stack.size;
-  const base = props.stack.base;
+  // Sent messages carry no project, so the project is the one whose repository the pull request is in.
+  const path = new URL(props.pullRequest.url).pathname.toLowerCase();
+  const project = useProjects().find(
+    (candidate) =>
+      candidate.environmentId === props.environmentId &&
+      candidate.repositoryIdentity?.displayName !== undefined &&
+      path.startsWith(`/${candidate.repositoryIdentity.displayName.toLowerCase()}/`),
+  );
+  const repository = project?.repositoryIdentity?.displayName;
+  const host = useEnvironmentQuery(
+    props.environmentId && project && repository
+      ? composerPullRequests.stackByNumber({
+          environmentId: props.environmentId,
+          input: { projectId: project.id, repository, number: props.stack.number },
+        })
+      : null,
+  ).data;
+  const count = host?.layers.length ?? props.stack.size;
+  const base = host?.base ?? props.stack.base;
+  // Top layer first, as the host shows a stack. The stored numbers stand in until the host answers.
+  const layers = [
+    ...(host?.layers ??
+      props.stack.layers.map((number) =>
+        number === props.pullRequest.number ? props.pullRequest : { number },
+      )),
+  ].reverse();
   return (
-    <ContextField
-      label={gt`${plural({ count }, { one: part`${{ count }} layer into ${{ base }}`, other: part`${{ count }} layers into ${{ base }}` })}`}
-      value={props.stack.layers.map((number) => `#${number}`).join(", ")}
-    />
+    <View className="gap-1">
+      <Text className="text-xs text-foreground-muted">
+        {gt`${plural({ count }, { one: part`${{ count }} layer into ${{ base }}`, other: part`${{ count }} layers into ${{ base }}` })}`}
+      </Text>
+      <View className="overflow-hidden rounded-xl bg-subtle">
+        {layers.map((layer, index) => (
+          <Pressable
+            key={layer.number}
+            accessibilityRole="link"
+            // shortcut: layer links reuse the top layer's URL shape, which holds for GitHub, the only stack host.
+            onPress={() =>
+              props.onOpen(props.pullRequest.url.replace(/\d+$/, String(layer.number)))
+            }
+            className={`flex-row items-center gap-3 px-4 py-3${index > 0 ? " border-t border-border" : ""}`}
+          >
+            <Text className="font-mono text-sm text-foreground-muted">#{layer.number}</Text>
+            <Text className="flex-1 text-base text-foreground" numberOfLines={1}>
+              {"title" in layer && layer.title ? layer.title : null}
+            </Text>
+            {"state" in layer ? (
+              <Text className="text-xs text-foreground-muted">
+                {pullRequestStateText(gt, layer)}
+              </Text>
+            ) : null}
+          </Pressable>
+        ))}
+      </View>
+    </View>
   );
 }
